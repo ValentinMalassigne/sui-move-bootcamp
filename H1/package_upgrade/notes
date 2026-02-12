@@ -1,0 +1,35 @@
+Package ID = 0x2e100a31e3626480abd26de56987cff22830dbce7214b14749984d061f55b955
+UpgradeCap ID = 0x2bdbf295f4d72c25143fc018d826c577b5729a90646c63b511b5b28a376e6846
+HeroVersion ID = 0x4416f7039dd1de4b2398c4654b8e2ff0e9d762fdc742ed79402490bffdb8b131
+
+sui client call \
+  --package 0x2e100a31e3626480abd26de56987cff22830dbce7214b14749984d061f55b955 \
+  --module hero \
+  --function mint_hero \
+  --args 0x4416f7039dd1de4b2398c4654b8e2ff0e9d762fdc742ed79402490bffdb8b131
+
+hero v1 ID : 0x68425ecdb5fdc7719db4f4bff619fd9f03f1c35911a7ec73cd1f60c25dffa50e
+
+sui client test-upgrade --upgrade-capability 0x2bdbf295f4d72c25143fc018d826c577b5729a90646c63b511b5b28a376e6846
+
+NewPackage ID : 0x65968fc94c2359729ec58ed26ace6204f471f4288117f640679bbe44ffba1daf
+
+sui client call \
+  --package 0x65968fc94c2359729ec58ed26ace6204f471f4288117f640679bbe44ffba1daf \
+  --module hero_version \
+  --function migrate \
+  --args 0x4416f7039dd1de4b2398c4654b8e2ff0e9d762fdc742ed79402490bffdb8b131
+
+sui client call \
+  --package 0x65968fc94c2359729ec58ed26ace6204f471f4288117f640679bbe44ffba1daf \
+  --module hero \
+  --function mint_hero \
+  --args 0x4416f7039dd1de4b2398c4654b8e2ff0e9d762fdc742ed79402490bffdb8b131
+
+sui client call \
+  --package 0x65968fc94c2359729ec58ed26ace6204f471f4288117f640679bbe44ffba1daf \
+  --module hero \
+  --function mint_hero_v2 \
+  --args 0x4416f7039dd1de4b2398c4654b8e2ff0e9d762fdc742ed79402490bffdb8b131 0x17e803e701363626b1c26ef42099206c121973e94daed31e23e83d96c0fefac3
+
+hero v2 ID : 0xb1cc064f5518130aff90906b949c745ad0782e166b40570263792d78bd6f2aaa

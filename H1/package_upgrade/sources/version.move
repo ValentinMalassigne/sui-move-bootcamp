@@ -1,4 +1,8 @@
-module package_upgrade::version;
+module package_upgrade::hero_version;
+
+const EInvalidPackageVersion: u64 = 0;
+
+const VERSION: u64 = 2;
 
 /// Shared object with `version` which updates on every upgrade.
 /// Used as input to force the end-user to use the latest contract version.
@@ -21,7 +25,6 @@ public fun check_is_valid(self: &Version) {
     assert!(self.version == VERSION, EInvalidPackageVersion);
 }
 
-#[test_only]
-public fun init_for_testing(ctx: &mut TxContext) {
-    init(ctx);
+public fun migrate(self: &mut HeroVersion) {
+    self.version = VERSION;
 }
