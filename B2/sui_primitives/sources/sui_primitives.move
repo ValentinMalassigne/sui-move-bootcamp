@@ -24,17 +24,44 @@ fun test_overflow() {
 }
 
 #[test]
-fun test_mutability() {}
+fun test_mutability() {
+    let mut a = 100;
+    a = a - 10;
+    assert!(a==90);
+}
 
 #[test]
 fun test_boolean() {}
 
 #[test]
-fun test_loop() {}
+fun test_loop() {
+    let fact: u256 = 5;
+    let mut result: u256 = 1;
+    let mut i: u256 = 2;
+
+    while (i <= fact) {
+        result = result * i;
+        i = i + 1;
+    };
+    std::debug::print(&result);
+
+    assert!( result == 120)
+}
 
 #[test]
 fun test_vector() {
     let mut myVec: vector<u8> = vector[10, 20, 30];
+
+    assert!(myVec.length()==3, 11);
+    assert!(!myVec.is_empty(), 12);
+
+    myVec.push_back(40);
+    let last_value = myVec.pop_back();
+    assert!(last_value == 40, 13);
+
+    while( myVec.length() > 0) {
+        myVec.f;
+    };
 
     assert!(myVec.is_empty() == true);
 }
@@ -42,15 +69,31 @@ fun test_vector() {
 #[test]
 fun test_string() {
     let myStringArr: vector<u8> = b"Hello, World!";
+    let myString: String = b"Hello, World!".to_string();
+
+    std::debug::print(&myStringArr.length());
+    std::debug::print(&myString);
+    std::debug::print(&myStringArr);
 }
 
 #[test]
 fun test_string2() {
     let myStringArr = b"Hello, World!";
+
+    let mut i: u64 = 0;
+    let mut indexOfW: u64 = 0;
+
+    while (i < myStringArr.length()) {
+        indexOfW = if (myStringArr[i] == 87) { i } else { indexOfW };
+        i = i + 1;
+    };
+
+    assert!(indexOfW == 7);
 }
 
 public struct Container has key {
     id: UID,
+
 }
 
 public struct Item has key, store {
@@ -67,6 +110,7 @@ fun test_dynamic_fields() {
 
     // PART 1: Dynamic Fields
     dynamic_field::add(&mut container.id, b"score", 100u64);
+
     let score = dynamic_field::borrow(&container.id, b"score");
     assert!(score == 100, 123);
     dynamic_field::remove<vector<u8>, u64>(&mut container.id, b"score");

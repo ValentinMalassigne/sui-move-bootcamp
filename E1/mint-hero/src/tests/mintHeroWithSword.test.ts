@@ -11,6 +11,8 @@ describe("Mint a Hero NFT and equip a Sword", () => {
 
   beforeAll(async () => {
     txResponse = await mintHeroWithSword();
+    //wait for the tx to be propagated and executed before running the tests
+    //always use this in prod if you read data from the transaction response
     await suiClient.waitForTransaction({
       digest: txResponse.digest,
       timeout: 5_000,
@@ -21,6 +23,7 @@ describe("Mint a Hero NFT and equip a Sword", () => {
   test("Transaction Status", () => {
     expect(txResponse.effects).toBeDefined();
     expect(txResponse.effects!.status.status).toBe("success");
+    console.log(txResponse);
   });
 
   test("Created Hero and Sword", async () => {

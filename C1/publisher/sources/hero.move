@@ -9,8 +9,12 @@ module publisher::hero {
         name: String,
     }
 
+    public struct HERO has drop {}
+
     fun init(ctx: &mut TxContext) {
         // create Publisher and transfer it to the publisher wallet
+        package::claim_and_keep(otw, ctx);
+        
     }
 
     public fun create_hero(publisher: &Publisher, name: String, ctx: &mut TxContext): Hero {

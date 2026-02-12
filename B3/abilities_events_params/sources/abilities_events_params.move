@@ -13,21 +13,75 @@ const EMedalOfHonorNotAvailable: u64 = 111;
 public struct Hero has key {
     id: UID, // required
     name: String,
+    medals: vector<Medal>,
+}
+
+public fun award_medal(hero: &mut Hero, medalRegistry: &mut MedalRegistry, name: String) {
+    
+    hero.medals.push_back(medal)
+}
+
+public fun get_medal( medalStorage: &mut MedalStorage, name: String) : Medal {
+    let mut i = 0
+    while (i < medalStorage.medals.length()) {
+        if (medalStorage.medals[i].name == name) {
+            let medal = medalStorage.medals.remove(i);
+        };
+        i = i + 1;
+    };
+    medal
+}
+
+public struct HeroRegistry has key, store {
+    id: UID,
+    heroes: vector<ID>,
+}
+
+public struct Medal has key, store {
+    id: UID,
+    name: String,
+}
+
+public struct MedalStorage has key, store {
+    id: UID,
+    medals: vector<Medal>,
+}
+
+public fun add_hero (registry: &mut HeroRegistry, hero: &Hero) {
+    registry.heroes.push_back(object::id(hero))
 }
 
 // Module Initializer
-fun init(ctx: &mut TxContext) {}
+fun init(ctx: &mut TxContext) {
+    let registry = HeroRegistry {
+        id: object::new(ctx),
+        heroes: vector::empty(),
+    };
 
-public fun mint_hero(name: String, ctx: &mut TxContext): Hero {
+    transfer::share_object(registry);
+
+
+    let medalStorage = MedalStorage { object::new(ctx), vector::empty() };
+
+    medalStorage.medals.push_back(Medal {id: object::new(ctx), name: b"Medal One".to_string() });
+    medalStorage.medals.push_back(Medal {id: object::new(ctx), name: b"Medal Two".to_string() });
+    transfer::share_object(medalStorage)
+
+}
+
+public fun mint_hero(name: String, registry: &mut HeroRegistry, ctx: &mut TxContext): Hero {
     let freshHero = Hero {
         id: object::new(ctx), // creates a new UID
         name,
+        medals: vector::empty<Medal>(),
     };
+    registry.add_hero(&freshHero);
+
     freshHero
 }
 
-public fun mint_and_keep_hero(name: String, ctx: &mut TxContext) {
-    let hero = mint_hero(name, ctx);
+public fun mint_and_keep_hero(name: String, registry: &mut HeroRegistry, ctx: &mut TxContext) {
+    let hero = mint_hero(name, registry, ctx);
     transfer::transfer(hero, ctx.sender());
 }
 
@@ -58,10 +112,12 @@ fun test_hero_creation() {
     test.next_tx(USER);
 
     //Get hero Registry
+    let mut registry = take_shared<HeroRegistry>(&test);
 
-    let hero = mint_hero(b"Flash".to_string(), test.ctx());
+    let hero = mint_hero(b"Flash".to_string(), &registry, test.ctx());
     assert_eq!(hero.name, b"Flash".to_string());
-
+    assert!(registry.heroes.length() == 1);
+    return_shared(registry);
     destroy(hero);
     test.end();
 }

@@ -1,7 +1,8 @@
 import { SuiTransactionBlockResponse } from "@mysten/sui/client";
-import { Transaction } from "@mysten/sui/transactions";
+import { coinWithBalance, Transaction } from "@mysten/sui/transactions";
 import { suiClient } from "../suiClient";
 import { getSigner } from "./getSigner";
+import { SUI_TYPE_ARG } from "@mysten/sui/utils";
 
 interface Args {
   amount: number;
@@ -18,9 +19,20 @@ export const transferSUI = async ({
   senderSecretKey,
   recipientAddress,
 }: Args): Promise<SuiTransactionBlockResponse> => {
+  // tx is our ptb : transaction block, which we will build by adding commands to it
   const tx = new Transaction();
   
   // TODO: Add the commands to the transaction
+  // const coins = tx.splitCoins(SUI_TYPE_ARG, [amount]);  
+  // coins[0];
+
+  tx.transferObjects([
+    coinWithBalance({
+      type: SUI_TYPE_ARG,
+      balance: amount,
+      useGasCoin: true,
+    })
+  ], recipientAddress);
 
   return suiClient.signAndExecuteTransaction({
     transaction: tx,

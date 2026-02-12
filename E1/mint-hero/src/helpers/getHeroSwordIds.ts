@@ -1,3 +1,4 @@
+import { ENV } from "../env";
 import { suiClient } from "../suiClient";
 
 /**
@@ -7,5 +8,13 @@ import { suiClient } from "../suiClient";
  */
 export const getHeroSwordIds = async (id: string): Promise<string[]> => {
   // TODO: Implement this function
-  return [];
+  const dynamicFields = await suiClient.getDynamicFields({
+    parentId: id,
+  });
+
+  const swordIds = dynamicFields.data
+    .filter((obj) => obj.objectType === `${ENV.PACKAGE_ID}::blacksmith::Sword`)
+    .map((obj) => obj.objectId);
+    
+  return swordIds;
 };

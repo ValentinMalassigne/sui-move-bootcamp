@@ -1,0 +1,6 @@
+Vector[i] = *Vector:Borrow(i)
+
+Hot potato :
+no abilities => can not be transfered & can not be dropped
+only the defining module can destroy it
+so the payment_approved is a good example 

@@ -1,4 +1,5 @@
 import { BalanceChange } from "@mysten/sui/client";
+import { normalizeSuiAddress } from "@mysten/sui/utils";
 
 interface Args {
   balanceChanges: BalanceChange[];
@@ -21,8 +22,11 @@ export const parseBalanceChanges = ({
   recipientAddress,
 }: Args): Response => {
   // TODO: Implement the function
+  const senderBalance = balanceChanges.find((balance) => (balance.owner as any).AddressOwner === senderAddress && balance.coinType === "0x2::sui::SUI");
+  const recipientBalance = balanceChanges.find((balance) => (balance.owner as any).AddressOwner === normalizeSuiAddress(recipientAddress) && balance.coinType === "0x2::sui::SUI");
+
   return {
-    recipientSUIBalanceChange: 0,
-    senderSUIBalanceChange: 0,
+    recipientSUIBalanceChange: Number(recipientBalance?.amount),
+    senderSUIBalanceChange: Number(senderBalance?.amount),
   }
 };

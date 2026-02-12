@@ -36,6 +36,9 @@ fun init(ctx: &mut TxContext) {
 
 public fun borrow_potato(): HotPotato {
     // TODO initialize the HotPotato
+    HotPotato{
+        payment_approved: false,
+    }
 }
 
 public fun process_payment(
@@ -44,10 +47,25 @@ public fun process_payment(
     payment: Coin<SUI>,
 ) {
     // TODO process the payment
+    if ( payment.value() >= MIN_PAYMENT) {
+        hot_potato.payment_approved = true;
+    };
+
+    //update balance / push coin into balance
+    let coin_to_balance = payment.into_balance();
+    contract_balance.balance.join(coin_to_balance);
 }
 
 public fun mint_hero(hot_potato: HotPotato, ctx: &mut TxContext): Hero {
     // TODO mint the hero
+    // deconstructing "unpacking" is equivalant to destroying
+    let HotPotato { payment_approved } = hot_potato;
+    assert!(payment_approved, EInvalidPayment);
+
+    Hero {
+        id: object:: new(ctx),
+        name: b"Paris Bootcamp Hero".to_string(),
+    }
 }
 
 #[test_only]

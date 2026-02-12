@@ -20,4 +20,15 @@ interface HeroContent {
  */
 export const parseHeroContent = (objectResponse: SuiObjectResponse): Hero => {
   // Implement the function to parse the hero content
+  const objAsData = (objectResponse.data as any).content as HeroContent;
+  
+  const hero = {
+    id: objAsData.fields.id.id,
+    health: objAsData.fields.health,
+    stamina: objAsData.fields.stamina,
+  } as Hero;
+
+  return hero;
+
+
 };
