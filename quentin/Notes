@@ -1,0 +1,60 @@
+les bytes dans la chain sont écrites en sens inverse
+
+to encore arbitrary number of bytes : vector<u8> 
+because u8 = 1 bytes so we can have as many bytes as we want in the vector
+
+vector<u8> = [1,2,3] s'encode en
+03000000010203 => vector prend 8 bytes (comme un u32) et ensuite chaque valeur 1 byte
+
+to encode a struct : 
+you concatenate the elements of the structure to get the byte code
+
+if you don't need data onchain store it off chain : walrus for example
+
+WEB 2 :
+
+Fronted - Backend - Database
+
+WEB 3 :
+Fronted - Backend - Blockchain (ou directement Fronted - Blockchain mais ça donne des apps plus lentes)
+
+
+Aller chercher des data dans la blockchain :
+    on doit demander 50 par 50 => mais si on cherche quelque chose loins alors on se retrouver a faire des centaines de requeêtes
+
+    problème du RPC publique de mysten labs : gratuit mais ducoup surchargé et pas sur de toujours fonctionner
+    alors utiliser un provider payant
+
+    => donc ce n'est pas optimale et ça coute vite très chère
+
+    Alors on veut le faire de manière intélligente en indexant :
+
+donc le schéma devient : 
+=> tout projet qui part en production à besoin d'un indexer
+Fronted - (caching optionel) Backend - Indexer - Blockchain
+                                         |
+                                      SQL DB
+
+faire l'indexer le plus simple possible => pas de business logic
+pour éviter de devoir l'upgrade régulièrement en cas de changement de smart contract ou backend
+
+Exercice : indéxer tout ce qui se passe sur la pool USDC/SUI sur cetus
+
+il va sur suiscan chercher la pool, récup son package / module qui a créé le shared object de la pool
+le framework d'indexation de sui est très bien fait
+
+voir son repos, il a suivi le tuto mysten : chercher : sui indexing framework (mais besoins du rust)
+
+//sa méthode de travail : prendre l'exemple de la doc et l'adapter pour la demande de son besoin
+
+(avis du tuteur sui : on peut aussi faire l'idexeur en ts mais il n'y a pas le même framework qu'en rust, voir le module K1)
+
+
+Nautilus : 
+
+on envoit du code sur le "TEE" pas sûr 
+on recoit un résultat et une signature : la signature sert a vérifier que le bon code à été éxécuté
+avec Nautilus on peut valider la signature on chain
+
+nautilus reste de niche, si on en a pas besoins => ne pas s'en servir
+
